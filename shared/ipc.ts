@@ -1,0 +1,58 @@
+// IPC channel names. Kept in one place so main, preload and renderer agree.
+
+export const INVOKE_CHANNELS = [
+  'app:bootstrap',
+  'app:openDataFolder',
+  'app:exportBackup',
+  'app:setChrome',
+  'app:testAlert',
+  'tasks:create',
+  'tasks:update',
+  'tasks:remove',
+  'goals:create',
+  'goals:update',
+  'goals:remove',
+  'entries:create',
+  'entries:update',
+  'entries:remove',
+  'notes:create',
+  'notes:update',
+  'notes:remove',
+  'journal:get',
+  'journal:save',
+  'journal:list',
+  'alarms:create',
+  'alarms:update',
+  'alarms:remove',
+  'cities:set',
+  'settings:update',
+  'focus:today',
+  'pomodoro:start',
+  'pomodoro:pause',
+  'pomodoro:resume',
+  'pomodoro:reset',
+  'pomodoro:skip',
+  'pomodoro:setPhase',
+  'pomodoro:setTask',
+  'countdown:start',
+  'countdown:pause',
+  'countdown:resume',
+  'countdown:reset',
+  'countdown:add',
+  'alerts:dismiss',
+  'alerts:snooze',
+  'alerts:played',
+] as const;
+
+export const EVENT_CHANNELS = [
+  'timer:state',
+  'alert:new',
+  'alert:closed',
+  'entries:changed',
+  'alarms:changed',
+  'focus:stats',
+  'nav:go',
+] as const;
+
+export type InvokeChannel = (typeof INVOKE_CHANNELS)[number];
+export type EventChannel = (typeof EVENT_CHANNELS)[number];
