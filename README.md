@@ -12,7 +12,7 @@ A calm, minimal productivity app for Windows. Open it and you see what matters t
 
 ## Install
 
-1. Run **`release\Kairo-Setup-1.0.0.exe`**.
+1. Run **`release\Kairo-Setup-1.1.0.exe`**. It also updates an existing install and keeps your data.
 2. The installer is not code-signed, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
 3. Kairo installs for your user only (no admin needed). It adds a **Desktop** shortcut and a **Start menu** entry.
 
