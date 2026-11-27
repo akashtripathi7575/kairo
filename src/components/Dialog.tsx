@@ -49,7 +49,7 @@ export function Dialog({ open, onClose, title, children, footer, width }: Props)
               <X size={16} />
             </button>
           </div>
-          {children}
+          <div className="dialog-body">{children}</div>
           {footer && <div className="dialog-foot">{footer}</div>}
         </div>
       )}

@@ -201,7 +201,7 @@ export function NotesView() {
               />
             </div>
           </div>
-          <div className="list-scroll" role="list" aria-label="Notes">
+          <div className="list-scroll" role="group" aria-label="Notes">
             {pinned.length > 0 && <div className="list-group">Pinned</div>}
             {pinned.map(item)}
             {pinned.length > 0 && others.length > 0 && <div className="list-group">Notes</div>}

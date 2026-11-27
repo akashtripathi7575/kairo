@@ -50,11 +50,12 @@ export function dueLabel(task: Task, today: ISODate): { text: string; tone: 'ove
   return { text: formatDayMonth(task.due), tone: 'later' };
 }
 
+/** "Nov 23 – 29" / "23–29 Nov" depending on locale. */
 export function weekRangeLabel(weekStart: ISODate): string {
-  const end = addDays(weekStart, 6);
   const a = parseISODate(weekStart);
-  const b = parseISODate(end);
-  if (a.getMonth() === b.getMonth()) return `${a.getDate()} – ${dayMonthFmt.format(b)}`;
+  const b = parseISODate(addDays(weekStart, 6));
+  const fmt = dayMonthFmt as Intl.DateTimeFormat & { formatRange?: (x: Date, y: Date) => string };
+  if (fmt.formatRange) return fmt.formatRange(a, b);
   return `${dayMonthFmt.format(a)} – ${dayMonthFmt.format(b)}`;
 }
 

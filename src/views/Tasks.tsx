@@ -40,7 +40,7 @@ function AddBar({ today }: { today: string }) {
   };
 
   return (
-    <div className="add-bar" role="group" aria-label="Add a task">
+    <div className="add-bar stacked" role="group" aria-label="Add a task">
       <input
         ref={inputRef}
         className="add-input"

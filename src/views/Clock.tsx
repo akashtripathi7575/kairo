@@ -24,6 +24,17 @@ function utcLabel(mins: number) {
   return `UTC${sign}${Math.floor(a / 60)}${a % 60 ? `:${pad(a % 60)}` : ''}`;
 }
 
+/** Friendly local zone name, e.g. "India Standard Time" (avoids legacy IDs like Asia/Calcutta). */
+function zoneName(now: Date): string | undefined {
+  try {
+    return new Intl.DateTimeFormat(undefined, { timeZoneName: 'long' })
+      .formatToParts(now)
+      .find((p) => p.type === 'timeZoneName')?.value;
+  } catch {
+    return undefined;
+  }
+}
+
 function CityCombo({ onPick }: { onPick: (c: CityOption) => void }) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
@@ -159,7 +170,7 @@ export function ClockView() {
         <div>
           <div style={{ fontWeight: 600 }}>{formatDateLong(today, true)}</div>
           <div className="muted small">
-            {zone.replace(/_/g, ' ')} · {utcLabel(localOffset)}
+            {zoneName(now) ?? zone.replace(/_/g, ' ')} · {utcLabel(localOffset)}
           </div>
         </div>
       </section>

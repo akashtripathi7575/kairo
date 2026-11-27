@@ -162,10 +162,28 @@ async function audit(page: Page): Promise<Issue[]> {
     }
 
     // Overlapping interactive controls (ignoring nesting and deliberate overlays).
-    const ctrls = [...scope.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(
+    // Visible part of an element: its box clipped by every scrolling/clipping ancestor.
+    const clipped = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      let { left, top, right, bottom } = r;
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const pr = p.getBoundingClientRect();
+        left = Math.max(left, pr.left);
+        top = Math.max(top, pr.top);
+        right = Math.min(right, pr.right);
+        bottom = Math.min(bottom, pr.bottom);
+      }
+      return { left, top, right, bottom };
+    };
+    const all = [...scope.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(
       (el) => visible(el) && (modal || !el.closest('.alerts, .toast')),
     );
-    const rects = ctrls.map((el) => el.getBoundingClientRect());
+    const allRects = all.map(clipped);
+    const keep = allRects.map((r) => r.right - r.left > 1 && r.bottom - r.top > 1);
+    const ctrls = all.filter((_, i) => keep[i]);
+    const rects = allRects.filter((_, i) => keep[i]);
     for (let i = 0; i < ctrls.length; i++) {
       for (let j = i + 1; j < ctrls.length; j++) {
         const a = ctrls[i];
@@ -245,7 +263,11 @@ test('visual sweep across themes, sizes and display scaling', async () => {
           const key = `${scale}x/${theme}/${actual}/${s.name}`;
           const dir = path.join(OUT, `${scale}x`, theme, actual);
           fs.mkdirSync(dir, { recursive: true });
-          await page.screenshot({ path: path.join(dir, `${s.name}.png`) });
+          const shot = () => page.screenshot({ path: path.join(dir, `${s.name}.png`), timeout: 15_000 });
+          await shot().catch(async () => {
+            await page.waitForTimeout(500);
+            await shot();
+          });
           const issues = await audit(page);
           if (scale === 1 && w === 1024) issues.push(...(await axeAudit(page)));
           if (issues.length) report[key] = issues;
