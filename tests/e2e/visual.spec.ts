@@ -111,6 +111,15 @@ const SCREENS: Screen[] = [
     },
   },
   {
+    // Running timer shown in the sidebar (compact in the rail).
+    name: 'timer-running',
+    open: async (p, app) => {
+      await go('2')(p);
+      await app.evaluate(() => (globalThis as any).__kairo.scheduler.pomodoroStart({ phase: 'focus' }));
+      await p.locator('.mini-timer').waitFor();
+    },
+  },
+  {
     // Rail only: hover label for an icon.
     name: 'rail-tooltip',
     open: async (p) => {
@@ -158,7 +167,8 @@ async function audit(page: Page): Promise<Issue[]> {
       }
       return true;
     };
-    const modal = document.querySelector('dialog[open]');
+    // A modal dialog or the narrow-window sidebar overlay covers the page; audit only what is on top.
+    const modal = document.querySelector('dialog[open]') ?? document.querySelector('#sidebar.overlay');
     const scope: ParentNode = modal ?? document;
 
     const scroller = document.querySelector('.scroll');
@@ -319,7 +329,7 @@ test('visual sweep across themes, sizes and display scaling', async () => {
   for (const scale of SCALES) {
     const { app, page } = await launch(tempDataDir(`visual-${scale}`), [`--force-device-scale-factor=${scale}`]);
     await seed(page);
-    const themes = scale === 1 ? ALL_THEMES : ['light', 'dark'];
+    const themes = process.env.KAIRO_THEMES?.split(',') ?? (scale === 1 ? ALL_THEMES : ['light', 'dark']);
     for (const theme of themes) {
       for (const sidebar of SIDEBAR) {
         await page.evaluate(
@@ -361,6 +371,10 @@ test('visual sweep across themes, sizes and display scaling', async () => {
             if (s.name === 'alert') {
               const stop = page.getByRole('alertdialog').getByRole('button', { name: 'Stop' });
               if (await stop.count()) await stop.first().click();
+            }
+            if (s.name === 'timer-running') {
+              await app.evaluate(() => (globalThis as any).__kairo.scheduler.pomodoroReset());
+              await page.locator('.mini-timer').waitFor({ state: 'detached' });
             }
             await page.mouse.move(Math.round(w / 2), 18); // off any hover target (title bar strip)
             await page.keyboard.press('Escape');

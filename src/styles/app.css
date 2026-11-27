@@ -414,6 +414,7 @@ button:disabled {
   -webkit-app-region: drag;
   flex-shrink: 0;
   white-space: nowrap;
+  overflow: hidden;
 }
 .sb-toggle {
   -webkit-app-region: no-drag;
@@ -472,7 +473,7 @@ button:disabled {
   overflow-x: hidden;
   min-height: 0;
   padding: 4px 0;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 /* Icons sit at the same x in both states (rail centre), so nothing jumps while toggling. */
 .nav-item {
@@ -600,6 +601,25 @@ button:disabled {
 }
 .sidebar.collapsed .mt-time {
   font-size: 11px;
+}
+
+/* Short windows: tighter rhythm so every section (and a running timer) fits without scrolling. */
+@media (max-height: 620px) {
+  .brand {
+    height: 48px;
+  }
+  .nav-item {
+    height: 34px;
+  }
+  .nav-sep {
+    margin: 4px 12px;
+  }
+  .mini-timer {
+    height: 40px;
+  }
+  .sidebar.collapsed .mini-timer {
+    gap: 2px;
+  }
 }
 
 /* Label for icon-only rail items (hover and keyboard focus). */
@@ -1291,7 +1311,7 @@ button.chip:hover {
 .today-page {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 0 40px 48px;
+  padding: 0 40px 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1300,7 +1320,7 @@ button.chip:hover {
   color: var(--muted);
   font-weight: 550;
   letter-spacing: 0.01em;
-  margin-top: clamp(4px, 3vh, 36px);
+  margin-top: clamp(4px, 2.5vh, 32px);
   margin-bottom: clamp(14px, 2.4vh, 24px);
   text-align: center;
 }
@@ -1416,7 +1436,7 @@ button.chip:hover {
     grid-template-columns: minmax(0, 1fr);
   }
   .today-page {
-    padding: 0 24px 40px;
+    padding: 0 24px 32px;
   }
 }
 
