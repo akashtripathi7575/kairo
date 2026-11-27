@@ -1138,7 +1138,7 @@ button.chip:hover {
 /* ==========================================================================
    Today
    ========================================================================== */
-.today {
+.today-page {
   max-width: 980px;
   margin: 0 auto;
   padding: 0 40px 48px;
@@ -1265,7 +1265,7 @@ button.chip:hover {
   .today-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .today {
+  .today-page {
     padding: 0 24px 40px;
   }
 }

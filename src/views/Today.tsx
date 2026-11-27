@@ -441,7 +441,7 @@ export function TodayView() {
   const quote = useMemo(() => quoteFor(now), [today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="today" data-testid="today">
+    <div className="today-page" data-testid="today">
       <div className="today-date">{formatDateLong(today)}</div>
       <TileClock now={now} h24={h24} onToggle={() => void updateSettings({ clock24h: !h24 })} />
       <p className="quote" data-testid="quote">
