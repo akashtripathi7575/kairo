@@ -40,7 +40,16 @@ To uninstall, go to **Settings → Apps → Installed apps → Kairo**. Uninstal
 | **Journal** | One entry per date. Opens on today and autosaves as you type. Search past entries. |
 | **Notes** | Searchable notes with pinning and autosave. |
 | **World clock** | Add, remove and reorder cities. Shows yesterday/tomorrow and the time difference. Daylight-saving changes are handled automatically. |
-| **Settings** | Themes: Light (white), Dark (black), Sage, Slate, Sand, or follow the system. Also clock format, week start, sound, tray behaviour, start with Windows, and backups. |
+| **Settings** | Themes: Light (white), Dark (black), Sage, Slate, Sand, or follow the system. Also sidebar style, clock format, week start, sound, tray behaviour, start with Windows, and backups. |
+
+### Sidebar
+
+The button at the top-left (or **Ctrl+B**) switches between the full sidebar (icons and labels) and a slim icon-only rail. Kairo remembers your choice. You can also set it in **Settings → Appearance → Sidebar**.
+
+- Icons stay in the same order and position in both modes.
+- The current section is highlighted, with an accent bar.
+- In the rail, hovering or tabbing to an icon shows its name and shortcut.
+- In windows narrower than 900 px, Kairo always uses the rail, and the toggle opens the full sidebar over the content. It closes when you pick a section, press Esc, or click outside it.
 
 ### Keyboard shortcuts
 
@@ -52,6 +61,7 @@ To uninstall, go to **Settings → Apps → Installed apps → Kairo**. Uninstal
 | `Ctrl+Shift+N` | New note |
 | `Ctrl+1` … `Ctrl+8` | Go to Today, Tasks, Focus, Calendar, Goals, Journal, Notes, World clock |
 | `Ctrl+,` | Settings |
+| `Ctrl+B` | Collapse or expand the sidebar |
 | `Ctrl+/` or `?` | Show all shortcuts |
 
 ---
@@ -125,7 +135,7 @@ $env:KAIRO_EXE = 'dev'; npm run build; npm run test:e2e
 
 ### What was verified (packaged and installed app)
 
-All 16 tests passed against `release\win-unpacked\Kairo.exe`. The core suites (smoke, sync, persistence, alerts) also passed against the installed copy.
+All 18 tests passed against `release\win-unpacked\Kairo.exe`. The core suites (smoke, sync, persistence, alerts) also passed against the installed 1.0.0 copy.
 
 - **Minimized alerts.** A countdown, an alarm and a calendar reminder each fired while the window was minimized, on their exact minute (under 5 s late). The chime started, and the in-app card offered Stop or Snooze. On the installed app the **Windows toast notification was confirmed shown**.
 - **Closed to tray.** With the window closed, the app stayed alive and a timer still fired.
@@ -134,7 +144,18 @@ All 16 tests passed against `release\win-unpacked\Kairo.exe`. The core suites (s
 - **Persistence over three launches.** Notes, journal, the Dec 10 "Go to the library" calendar note (and an edit to it), alarms, world clock cities, goals, tasks, theme, 12/24h, Pomodoro length and window size all survived restarts. Window size stays put across launches.
 - **Clock.** Matches system time. The digits are equal-width square tiles, so nothing shifts as the time changes. 12h/24h is remembered. The quote stays the same all day and changes daily (every quote appears before any repeats). Time-zone offsets were checked across DST switches, as were the world clock's yesterday/tomorrow labels.
 - **Keyboard.** All section shortcuts, quick add with focus in the title field, Esc closes dialogs, and the calendar works with arrow, Page and Home/End keys. Every Tab stop on every screen has a visible focus indicator.
-- **Visual sweep.** 14 screens and states, at 720×520, 1024×700 and 1280×720, in all 5 themes at 100%, and in Light and Dark at 125% and 150%. Each was checked for horizontal overflow, clipped or spilling text, overlapping controls and controls under the window buttons. axe-core checked colour contrast and accessible names. Result: **0 issues**.
+- **Sidebar.**
+  - The toggle and Ctrl+B switch between the full sidebar and the 64 px rail.
+  - The choice survives two restarts.
+  - Icons keep the same order and x position in both modes, and exactly one section is highlighted.
+  - Rail labels appear on hover and on keyboard focus; Esc dismisses them.
+  - Narrow windows open the full sidebar over the content, and it closes on navigation, Esc or the backdrop.
+  - On Today, the clock, quote, Start focus and cards stay centred in the content area (within 1.5 px) and move together when the sidebar changes width.
+- **Visual sweep.** 1,156 screenshots:
+  - Coverage: 17 screens and states in both sidebar modes, at 720×520, 1024×700, 1280×720 and 1600×900 (clamped to the screen at higher scaling). All 5 themes at 100%; Light and Dark at 125% and 150%.
+  - Checks on each screenshot: horizontal overflow, clipped or spilling text, clipped sidebar labels, overlapping controls, controls under the window buttons, the sidebar scrolling when it shouldn't, tooltip placement, Today centring, and page titles and content starting at the same x on every screen.
+  - axe-core checked colour contrast and accessible names.
+  - Result: **0 issues**.
 
 ### Not verified
 
