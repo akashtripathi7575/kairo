@@ -63,10 +63,12 @@ test('countdown fires while the window is minimized (notification + sound + in-a
   await expect.poll(async () => (await byKind(app, 'countdown'))[0].sound?.ok, { timeout: 5_000 }).toBe(true);
   // The window stays minimized: Kairo flashes the taskbar instead of stealing focus.
   expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMinimized())).toBe(true);
-  test.info().annotations.push({
-    type: 'notification',
-    description: entry.notificationShown ? 'Windows toast shown' : `toast not confirmed (${entry.notificationFailed ?? 'no show event'})`,
-  });
+  // Windows only shows toasts for apps with a Start-menu shortcut, i.e. the installed app.
+  if (process.env.KAIRO_EXPECT_TOAST) {
+    await expect.poll(async () => (await byKind(app, 'countdown'))[0].notificationShown, { timeout: 5_000 }).toBe(true);
+  }
+  const after = (await byKind(app, 'countdown'))[0];
+  console.log(`Windows toast: ${after.notificationShown ? 'shown' : `not confirmed (${after.notificationFailed ?? 'no show event'})`}`);
 
   await restore(app);
   const card = page.getByRole('alertdialog', { name: 'Tea' });
