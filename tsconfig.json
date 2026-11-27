@@ -14,8 +14,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "types": ["node"],
-    "baseUrl": ".",
-    "paths": { "@shared/*": ["shared/*"] }
+    "paths": { "@shared/*": ["./shared/*"] }
   },
   "include": ["src", "electron", "shared", "tests", "vite.config.ts", "playwright.config.ts"]
 }
