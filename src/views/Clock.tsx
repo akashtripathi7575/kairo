@@ -148,9 +148,12 @@ export function ClockView() {
   };
 
   return (
-    <div className="page narrow" data-testid="clock">
+    <div className="page" data-testid="clock">
       <div className="page-head">
-        <h1 className="page-title">World clock</h1>
+        <div>
+          <h1 className="page-title">World clock</h1>
+          <p className="page-sub">Your time and the places you care about.</p>
+        </div>
         <span className="spacer" />
         <div className="seg" role="group" aria-label="Clock format">
           <button aria-pressed={!h24} onClick={() => void updateSettings({ clock24h: false })}>

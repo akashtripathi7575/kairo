@@ -339,11 +339,29 @@ button:disabled {
 }
 
 /* ---------- app shell ---------- */
-.app {
-  display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
+.boot {
   height: 100%;
   background: var(--bg);
+}
+.app {
+  --sb-w: 220px;
+  --rail-w: 64px;
+  display: grid;
+  grid-template-columns: var(--sb-w) minmax(0, 1fr);
+  height: 100%;
+  background: var(--bg);
+  transition: grid-template-columns 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+.app.rail {
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+}
+.app > .sidebar {
+  grid-column: 1;
+  grid-row: 1;
+}
+.app > .main {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .sidebar {
@@ -352,7 +370,39 @@ button:disabled {
   background: var(--sidebar);
   border-right: 1px solid var(--border);
   min-height: 0;
+  min-width: 0;
   padding: 0 10px 12px;
+  /* clips labels while the width animates */
+  overflow: hidden;
+  z-index: 30;
+}
+/* Narrow windows: the full sidebar opens over the content instead of squeezing it. */
+.sidebar.overlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--sb-w);
+  z-index: 45;
+  box-shadow: var(--shadow-lg);
+  animation: sb-in 0.18s ease-out;
+}
+@keyframes sb-in {
+  from {
+    width: var(--rail-w);
+  }
+}
+.nav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--overlay);
+  animation: fade-in 0.18s ease-out;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .brand {
@@ -360,9 +410,37 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 10px;
+  padding-left: 4px;
   -webkit-app-region: drag;
   flex-shrink: 0;
+  white-space: nowrap;
+}
+.sb-toggle {
+  -webkit-app-region: no-drag;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--text-2);
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+}
+.sb-toggle:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.brand-id {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  transition: opacity 0.15s;
+}
+.sidebar.collapsed .brand-id {
+  opacity: 0;
+  visibility: hidden;
 }
 .brand-mark {
   width: 22px;
@@ -391,20 +469,26 @@ button:disabled {
   flex-direction: column;
   gap: 2px;
   overflow-y: auto;
+  overflow-x: hidden;
   min-height: 0;
   padding: 4px 0;
+  scrollbar-width: none;
 }
+/* Icons sit at the same x in both states (rail centre), so nothing jumps while toggling. */
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 11px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
+  gap: 12px;
+  width: 100%;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 9px;
   color: var(--text-2);
   font-weight: 500;
   text-align: left;
   white-space: nowrap;
+  overflow: hidden;
   flex-shrink: 0;
 }
 .nav-item svg {
@@ -415,6 +499,9 @@ button:disabled {
   background: var(--hover);
   color: var(--text);
 }
+.nav-item:hover svg {
+  color: var(--text);
+}
 .nav-item.active {
   background: var(--active);
   color: var(--text);
@@ -423,14 +510,30 @@ button:disabled {
 .nav-item.active svg {
   color: var(--text);
 }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--accent);
+  transform: translateY(-50%);
+}
 .nav-label {
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: opacity 0.15s;
+}
+.sidebar.collapsed .nav-label {
+  opacity: 0;
+  visibility: hidden;
 }
 .nav-sep {
   height: 1px;
   background: var(--border);
-  margin: 8px 10px;
+  margin: 8px 12px;
   flex-shrink: 0;
 }
 .sidebar-foot {
@@ -444,13 +547,17 @@ button:disabled {
 .mini-timer {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 12px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
   border-radius: 10px;
   background: var(--card);
   border: 1px solid var(--card-border);
   text-align: left;
   min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .mini-timer:hover {
   background: var(--hover);
@@ -465,15 +572,66 @@ button:disabled {
 .mini-timer.paused .mt-dot {
   background: var(--muted);
 }
+.mt-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 .mini-timer .mt-label {
   font-size: 12px;
   color: var(--muted);
-  line-height: 1.2;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .mini-timer .mt-time {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1.25;
+}
+.sidebar.collapsed .mini-timer {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+}
+.sidebar.collapsed .mt-label {
+  display: none;
+}
+.sidebar.collapsed .mt-time {
+  font-size: 11px;
+}
+
+/* Label for icon-only rail items (hover and keyboard focus). */
+.nav-tip {
+  position: fixed;
+  z-index: 70;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 11px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  animation: tip-in 0.12s ease-out;
+}
+.nav-tip .kbd {
+  background: transparent;
+  color: inherit;
+  border-color: color-mix(in srgb, var(--accent-fg) 40%, transparent);
+  font-weight: 600;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%);
+  }
 }
 
 .main {
@@ -487,29 +645,35 @@ button:disabled {
   flex-shrink: 0;
   -webkit-app-region: drag;
 }
+/* The content area is a size container: layouts respond to the space next to the sidebar,
+   not to the window, so they adapt the same way whether the sidebar is a rail or expanded. */
 .scroll {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0;
-  scrollbar-gutter: stable;
+  scrollbar-gutter: stable both-edges;
+  container: content / inline-size;
 }
 
+/* One page width and gutter for every section, so titles and content line up across screens. */
 .page {
-  max-width: 1120px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 4px 40px 56px;
   min-width: 0;
 }
-.page.narrow {
-  max-width: 820px;
-}
 .page.full {
-  max-width: none;
   height: 100%;
   display: flex;
   flex-direction: column;
   padding-bottom: 24px;
+}
+@container content (max-width: 780px) {
+  .page {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
 }
 
 .page-head {
@@ -517,7 +681,7 @@ button:disabled {
   align-items: center;
   gap: 16px;
   margin-bottom: 24px;
-  min-height: 40px;
+  min-height: 52px;
   flex-wrap: wrap;
 }
 .page-title {
@@ -529,36 +693,6 @@ button:disabled {
 .page-sub {
   color: var(--muted);
   margin-top: 2px;
-}
-
-/* compact sidebar on narrow windows */
-@media (max-width: 960px) {
-  .app {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  .sidebar {
-    padding: 0 8px 12px;
-  }
-  .brand {
-    justify-content: center;
-    padding: 0;
-  }
-  .brand-name,
-  .nav-label,
-  .mini-timer .mt-text {
-    display: none;
-  }
-  .nav-item {
-    justify-content: center;
-    padding: 0;
-  }
-  .mini-timer {
-    justify-content: center;
-    padding: 10px 0;
-  }
-  .page {
-    padding: 4px 24px 48px;
-  }
 }
 
 /* ---------- buttons ---------- */
@@ -1155,7 +1289,7 @@ button.chip:hover {
    Today
    ========================================================================== */
 .today-page {
-  max-width: 980px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 0 40px 48px;
   display: flex;
@@ -1171,7 +1305,7 @@ button.chip:hover {
   text-align: center;
 }
 .clock {
-  --tile: clamp(104px, min(17vw, 24vh), 200px);
+  --tile: clamp(104px, min(21cqi, 24vh), 200px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1277,7 +1411,7 @@ button.chip:hover {
   gap: 16px;
   margin-top: clamp(24px, 4vh, 40px);
 }
-@media (max-width: 860px) {
+@container content (max-width: 780px) {
   .today-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1565,9 +1699,9 @@ button.chip:hover {
 .matrix {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
-@media (max-width: 760px) {
+@container content (max-width: 680px) {
   .matrix {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1575,7 +1709,7 @@ button.chip:hover {
 .matrix-axis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -1584,7 +1718,7 @@ button.chip:hover {
   letter-spacing: 0.08em;
   text-align: center;
 }
-@media (max-width: 760px) {
+@container content (max-width: 680px) {
   .matrix-axis {
     display: none;
   }
@@ -1674,6 +1808,10 @@ button.chip:hover {
   align-items: center;
   gap: 24px;
   padding: 8px 0 24px;
+}
+/* Centred hero like Today; secondary blocks keep a comfortable reading width. */
+.focus-panel > .card {
+  max-width: 680px;
 }
 .ring-wrap {
   position: relative;
@@ -1858,10 +1996,10 @@ button.chip:hover {
 .cal-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
-  gap: 18px;
+  gap: 16px;
   align-items: start;
 }
-@media (max-width: 820px) {
+@container content (max-width: 720px) {
   .cal-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2040,7 +2178,7 @@ button.chip:hover {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-@media (max-width: 900px) {
+@container content (max-width: 820px) {
   .split {
     grid-template-columns: 230px minmax(0, 1fr);
   }
@@ -2218,7 +2356,7 @@ mark {
   padding: 18px 18px 12px;
 }
 .goal-card + .goal-card {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .goal-head {
   display: flex;
@@ -2325,7 +2463,7 @@ mark {
   margin-left: 8px;
 }
 .wc-list {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 .wc-row {
   display: flex;

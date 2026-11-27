@@ -518,9 +518,12 @@ export function FocusView() {
   const timers = useApp((s) => s.timers);
   if (!timers) return null;
   return (
-    <div className="page narrow" data-testid="focus">
+    <div className="page" data-testid="focus">
       <div className="page-head">
-        <h1 className="page-title">Focus</h1>
+        <div>
+          <h1 className="page-title">Focus</h1>
+          <p className="page-sub">Timers and alarms keep running while Kairo is minimized.</p>
+        </div>
         <span className="spacer" />
         <div className="seg" role="tablist" aria-label="Focus tools">
           {TABS.map((t) => (

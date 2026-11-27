@@ -63,12 +63,15 @@ interface State {
   editingTaskId: string | null;
   quickAdd: null | { defaults?: Partial<TaskInput> };
   shortcutsOpen: boolean;
+  /** Narrow windows: the expanded sidebar floats over the content. */
+  navOverlay: boolean;
 }
 
 interface Actions {
   init(): Promise<void>;
   go(view: View): void;
   set(patch: Partial<State>): void;
+  toggleSidebar(): void;
   showToast(t: Omit<Toast, 'id'>): void;
 
   addTask(input: TaskInput): Promise<Task>;
@@ -133,6 +136,7 @@ export const useApp = create<State & Actions>((set, get) => ({
   editingTaskId: null,
   quickAdd: null,
   shortcutsOpen: false,
+  navOverlay: false,
 
   async init() {
     const b = await api.bootstrap();
@@ -162,10 +166,20 @@ export const useApp = create<State & Actions>((set, get) => ({
   },
 
   go(view) {
-    set({ view });
+    set({ view, navOverlay: false });
   },
   set(patch) {
     set(patch);
+  },
+  toggleSidebar() {
+    // Wide windows: switch (and remember) rail vs. full sidebar.
+    // Narrow windows: the rail stays; the full sidebar opens over the content.
+    if (window.matchMedia('(max-width: 899px)').matches) {
+      set((s) => ({ navOverlay: !s.navOverlay }));
+    } else {
+      set({ navOverlay: false });
+      void get().updateSettings({ sidebarCollapsed: !get().settings.sidebarCollapsed });
+    }
   },
   showToast(t) {
     window.clearTimeout(toastTimer);

@@ -31,9 +31,12 @@ export function SettingsView() {
   const set = (patch: Partial<Settings>) => void updateSettings(patch);
 
   return (
-    <div className="page narrow" data-testid="settings">
+    <div className="page" data-testid="settings">
       <div className="page-head">
-        <h1 className="page-title">Settings</h1>
+        <div>
+          <h1 className="page-title">Settings</h1>
+          <p className="page-sub">Everything stays on this computer.</p>
+        </div>
       </div>
 
       <section className="set-section" aria-labelledby="set-appearance">
@@ -77,6 +80,16 @@ export function SettingsView() {
               </button>
               <button aria-pressed={settings.clock24h} onClick={() => set({ clock24h: true })}>
                 24-hour
+              </button>
+            </div>
+          </Row>
+          <Row label="Sidebar" desc="Show labels, or collapse to a slim icon rail (Ctrl+B). Narrow windows always use the rail.">
+            <div className="seg" role="group" aria-label="Sidebar">
+              <button aria-pressed={!settings.sidebarCollapsed} onClick={() => set({ sidebarCollapsed: false })}>
+                Expanded
+              </button>
+              <button aria-pressed={settings.sidebarCollapsed} onClick={() => set({ sidebarCollapsed: true })}>
+                Icons only
               </button>
             </div>
           </Row>

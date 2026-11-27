@@ -1,9 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   CalendarDays,
   Globe,
   ListChecks,
   NotebookPen,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Settings as SettingsIcon,
   Sun,
@@ -26,7 +29,54 @@ export const NAV: Array<{ id: View; label: string; icon: LucideIcon; key: string
   { id: 'clock', label: 'World clock', icon: Globe, key: '8' },
 ];
 
-function MiniTimer() {
+/** Below this window width the sidebar is always a rail; expanding opens it over the content. */
+export const NARROW_QUERY = '(max-width: 899px)';
+
+export function useNarrow() {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_QUERY);
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return narrow;
+}
+
+interface Tip {
+  label: string;
+  hint?: string;
+  x: number;
+  y: number;
+}
+
+/** Hover / keyboard-focus label for icon-only rail items. */
+function useRailTips(enabled: boolean) {
+  const [tip, setTip] = useState<Tip | null>(null);
+  useEffect(() => {
+    if (!enabled) setTip(null);
+  }, [enabled]);
+  const bind = (label: string, hint?: string) => {
+    const show = (el: HTMLElement) => {
+      if (!enabled) return;
+      const r = el.getBoundingClientRect();
+      const rail = el.closest('.sidebar')?.getBoundingClientRect().right ?? r.right;
+      setTip({ label, hint, x: rail + 8, y: r.top + r.height / 2 });
+    };
+    return {
+      onMouseEnter: (e: React.MouseEvent<HTMLElement>) => show(e.currentTarget),
+      onMouseLeave: () => setTip(null),
+      // Only for keyboard focus, so a mouse click doesn't leave a tooltip behind.
+      onFocus: (e: React.FocusEvent<HTMLElement>) => {
+        if (e.currentTarget.matches(':focus-visible')) show(e.currentTarget);
+      },
+      onBlur: () => setTip(null),
+    };
+  };
+  return { tip, bind, hide: () => setTip(null) };
+}
+
+function MiniTimer({ bind }: { bind: ReturnType<typeof useRailTips>['bind'] }) {
   const timers = useApp((s) => s.timers);
   const go = useApp((s) => s.go);
   const set = useApp((s) => s.set);
@@ -51,50 +101,96 @@ function MiniTimer() {
   }
   return (
     <>
-      {items.map((it) => (
-        <button
-          key={it.key}
-          className={`mini-timer${it.paused ? ' paused' : ''}`}
-          onClick={() => {
-            set({ focusTab: it.tab });
-            go('focus');
-          }}
-          aria-label={`${it.label} ${it.time}${it.paused ? ', paused' : ''}. Open focus.`}
-          title={`${it.label} · ${it.time}`}
-        >
-          <span className="mt-dot" aria-hidden />
-          <span className="mt-text" style={{ minWidth: 0 }}>
-            <div className="mt-label truncate">
-              {it.label}
-              {it.paused ? ' · paused' : ''}
-            </div>
-            <div className="mt-time">{it.time}</div>
-          </span>
-        </button>
-      ))}
+      {items.map((it) => {
+        const name = `${it.label}${it.paused ? ' · paused' : ''}`;
+        return (
+          <button
+            key={it.key}
+            className={`mini-timer${it.paused ? ' paused' : ''}`}
+            onClick={() => {
+              set({ focusTab: it.tab, navOverlay: false });
+              go('focus');
+            }}
+            aria-label={`${name}, ${it.time}. Open focus.`}
+            {...bind(`${name} · ${it.time}`)}
+          >
+            <span className="mt-dot" aria-hidden />
+            <span className="mt-text">
+              <span className="mt-label">{name}</span>
+              <span className="mt-time">{it.time}</span>
+            </span>
+          </button>
+        );
+      })}
     </>
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ collapsed, narrow }: { collapsed: boolean; narrow: boolean }) {
   const view = useApp((s) => s.view);
-  const go = useApp((s) => s.go);
-  const set = useApp((s) => s.set);
+  const overlay = useApp((s) => s.navOverlay);
+  const { go, set, toggleSidebar } = useApp.getState();
+  const { tip, bind, hide } = useRailTips(collapsed);
+  const ref = useRef<HTMLElement>(null);
+
+  const open = (v: View) => {
+    hide();
+    set({ navOverlay: false });
+    go(v);
+  };
+
+  const expanded = !collapsed;
+  const toggleLabel = narrow ? (overlay ? 'Close sidebar' : 'Open sidebar') : expanded ? 'Collapse sidebar' : 'Expand sidebar';
 
   return (
-    <aside className="sidebar" aria-label="Main navigation">
+    <aside
+      ref={ref}
+      id="sidebar"
+      className={`sidebar ${collapsed ? 'collapsed' : 'expanded'}${overlay && narrow ? ' overlay' : ''}`}
+      aria-label="Main navigation"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          hide();
+          if (overlay) set({ navOverlay: false });
+        }
+      }}
+      onBlur={(e) => {
+        // Close the overlay when keyboard focus leaves the sidebar.
+        if (overlay && !ref.current?.contains(e.relatedTarget as Node | null)) set({ navOverlay: false });
+      }}
+    >
       <div className="brand">
-        <span className="brand-mark" aria-hidden />
-        <span className="brand-name">Kairo</span>
+        <button
+          className="sb-toggle"
+          onClick={() => {
+            hide();
+            toggleSidebar();
+          }}
+          aria-label={toggleLabel}
+          aria-expanded={narrow ? overlay : expanded}
+          aria-controls="sidebar"
+          data-testid="sidebar-toggle"
+          {...bind(toggleLabel, 'Ctrl+B')}
+        >
+          {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+        </button>
+        <span className="brand-id" aria-hidden={collapsed}>
+          <span className="brand-mark" aria-hidden />
+          <span className="brand-name">Kairo</span>
+        </span>
       </div>
+
       <nav className="nav">
         <button
           className="nav-item"
-          onClick={() => set({ quickAdd: { defaults: {} } })}
-          title="New task (Ctrl+N)"
+          onClick={() => {
+            hide();
+            set({ quickAdd: { defaults: {} }, navOverlay: false });
+          }}
           aria-label="New task"
+          {...bind('New task', 'Ctrl+N')}
         >
-          <Plus size={18} />
+          <Plus size={18} aria-hidden />
           <span className="nav-label">New task</span>
         </button>
         <div className="nav-sep" />
@@ -103,28 +199,38 @@ export function Sidebar() {
             key={n.id}
             className={`nav-item${view === n.id ? ' active' : ''}`}
             aria-current={view === n.id ? 'page' : undefined}
-            onClick={() => go(n.id)}
-            title={`${n.label} (Ctrl+${n.key})`}
+            onClick={() => open(n.id)}
             aria-label={n.label}
+            data-nav={n.id}
+            {...bind(n.label, `Ctrl+${n.key}`)}
           >
-            <n.icon size={18} />
+            <n.icon size={18} aria-hidden />
             <span className="nav-label">{n.label}</span>
           </button>
         ))}
       </nav>
+
       <div className="sidebar-foot">
-        <MiniTimer />
+        <MiniTimer bind={bind} />
         <button
           className={`nav-item${view === 'settings' ? ' active' : ''}`}
           aria-current={view === 'settings' ? 'page' : undefined}
-          onClick={() => go('settings')}
-          title="Settings (Ctrl+,)"
+          onClick={() => open('settings')}
           aria-label="Settings"
+          data-nav="settings"
+          {...bind('Settings', 'Ctrl+,')}
         >
-          <SettingsIcon size={18} />
+          <SettingsIcon size={18} aria-hidden />
           <span className="nav-label">Settings</span>
         </button>
       </div>
+
+      {tip && (
+        <div className="nav-tip" role="tooltip" style={{ left: tip.x, top: tip.y }} data-testid="nav-tip">
+          <span>{tip.label}</span>
+          {tip.hint && <kbd className="kbd">{tip.hint}</kbd>}
+        </div>
+      )}
     </aside>
   );
 }

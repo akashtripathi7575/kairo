@@ -13,7 +13,9 @@ const SIZES: Array<[number, number]> = [
   [720, 520], // minimum window size
   [1024, 700],
   [1280, 720], // 1920x1080 at 150 %
+  [1600, 900], // wide (clamped to the screen at higher scaling)
 ];
+const SIDEBAR = ['expanded', 'collapsed'] as const;
 const OUT = path.resolve('test-results/visual');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
@@ -106,6 +108,29 @@ const SCREENS: Screen[] = [
       await go('1')(p);
       await app.evaluate(() => (globalThis as any).__kairo.scheduler.countdownStart(1000, 'Tea is ready'));
       await p.getByRole('alertdialog').first().waitFor();
+    },
+  },
+  {
+    // Rail only: hover label for an icon.
+    name: 'rail-tooltip',
+    open: async (p) => {
+      await go('2')(p);
+      if (await p.locator('#sidebar.collapsed').count()) {
+        await p.locator('#sidebar [data-nav="goals"]').hover();
+        await p.getByTestId('nav-tip').waitFor();
+      }
+    },
+  },
+  {
+    // Narrow windows: full sidebar opened over the content.
+    name: 'nav-overlay',
+    open: async (p) => {
+      await go('1')(p);
+      if (await p.evaluate(() => window.matchMedia('(max-width: 899px)').matches)) {
+        await p.getByTestId('sidebar-toggle').click();
+        await p.locator('#sidebar.overlay').waitFor();
+        await p.waitForTimeout(250);
+      }
     },
   },
 ];
@@ -204,6 +229,52 @@ async function audit(page: Page): Promise<Issue[]> {
       const r = el.getBoundingClientRect();
       if (r.top < 40 && r.right > vw - 140) issues.push({ type: 'under-window-controls', detail: desc(el) });
     }
+
+    // Sidebar: no scrollbar of its own, nothing spilling out, labels shown only when expanded,
+    // exactly one highlighted section.
+    const sb = document.querySelector<HTMLElement>('#sidebar');
+    const nav = document.querySelector<HTMLElement>('#sidebar .nav');
+    if (nav && innerHeight >= 500 && nav.scrollHeight > nav.clientHeight + 1)
+      issues.push({ type: 'unexpected-scrollbar', detail: `sidebar nav scrolls (${nav.scrollHeight} > ${nav.clientHeight})` });
+    if (sb && sb.scrollWidth > sb.clientWidth + 1)
+      issues.push({ type: 'sidebar-overflow', detail: `${sb.scrollWidth - sb.clientWidth}px` });
+    if (sb?.classList.contains('collapsed')) {
+      for (const l of sb.querySelectorAll('.nav-label, .brand-name, .mt-label')) {
+        if (visible(l)) issues.push({ type: 'rail-label-visible', detail: desc(l) });
+      }
+    } else if (sb) {
+      for (const l of sb.querySelectorAll<HTMLElement>('.nav-label')) {
+        if (!visible(l)) issues.push({ type: 'label-hidden', detail: desc(l) });
+        else if (l.scrollWidth > l.clientWidth + 1) issues.push({ type: 'clipped-label', detail: desc(l) });
+      }
+    }
+    const active = document.querySelectorAll('#sidebar .nav-item.active');
+    if (active.length !== 1) issues.push({ type: 'active-nav', detail: `${active.length} highlighted items` });
+    else if (sb) {
+      const bg = getComputedStyle(active[0]).backgroundColor;
+      if (bg === getComputedStyle(sb).backgroundColor || bg === 'rgba(0, 0, 0, 0)')
+        issues.push({ type: 'active-nav', detail: 'active item is not highlighted' });
+    }
+    const tip = document.querySelector('[data-testid="nav-tip"]');
+    if (tip) {
+      const r = tip.getBoundingClientRect();
+      if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight)
+        issues.push({ type: 'tooltip-offscreen', detail: desc(tip) });
+      if (sb && r.left < sb.getBoundingClientRect().right) issues.push({ type: 'tooltip-overlaps-rail', detail: desc(tip) });
+    }
+
+    // Today: clock, quote, Start focus and the cards share the content area's centre.
+    if (document.querySelector('[data-testid="tile-clock"]')) {
+      const area = document.querySelector('.scroll')!.getBoundingClientRect();
+      const mid = area.left + area.width / 2;
+      for (const sel of ['[data-testid="tile-clock"]', '[data-testid="quote"]', '.focus-cta', '.today-grid']) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const off = r.left + r.width / 2 - mid;
+        if (Math.abs(off) > 1.5) issues.push({ type: 'today-off-centre', detail: `${sel} ${off.toFixed(1)}px` });
+      }
+    }
     return issues;
   });
 }
@@ -250,32 +321,59 @@ test('visual sweep across themes, sizes and display scaling', async () => {
     await seed(page);
     const themes = scale === 1 ? ALL_THEMES : ['light', 'dark'];
     for (const theme of themes) {
-      await page.evaluate((t) => (window as any).kairo.invoke('settings:update', { theme: t }), theme);
-      await page.reload();
-      await page.waitForSelector('[data-testid="today"]');
-      for (const [w, h] of SIZES) {
-        await setWindowSize(app, w, h);
-        await page.waitForTimeout(150);
-        const actual = await page.evaluate(() => `${innerWidth}x${innerHeight}`);
-        for (const s of SCREENS) {
-          await s.open(page, app);
-          await page.waitForTimeout(120);
-          const key = `${scale}x/${theme}/${actual}/${s.name}`;
-          const dir = path.join(OUT, `${scale}x`, theme, actual);
-          fs.mkdirSync(dir, { recursive: true });
-          const shot = () => page.screenshot({ path: path.join(dir, `${s.name}.png`), timeout: 15_000 });
-          await shot().catch(async () => {
-            await page.waitForTimeout(500);
-            await shot();
-          });
-          const issues = await audit(page);
-          if (scale === 1 && w === 1024) issues.push(...(await axeAudit(page)));
-          if (issues.length) report[key] = issues;
-          if (s.name === 'alert') {
-            const stop = page.getByRole('alertdialog').getByRole('button', { name: 'Stop' });
-            if (await stop.count()) await stop.first().click();
+      for (const sidebar of SIDEBAR) {
+        await page.evaluate(
+          ([t, c]) => (window as any).kairo.invoke('settings:update', { theme: t, sidebarCollapsed: c }),
+          [theme, sidebar === 'collapsed'] as const,
+        );
+        await page.reload();
+        await page.waitForSelector('[data-testid="today"]');
+        const sizesSeen = new Set<string>();
+        for (const [w, h] of SIZES) {
+          await setWindowSize(app, w, h);
+          await page.waitForTimeout(400); // let the sidebar width transition finish
+          const actual = await page.evaluate(() => `${innerWidth}x${innerHeight}`);
+          if (sizesSeen.has(actual)) continue; // clamped to the same size as a previous step
+          sizesSeen.add(actual);
+          const titleLefts: Record<string, { title: number; content: number }> = {};
+          for (const s of SCREENS) {
+            await s.open(page, app);
+            await page.waitForTimeout(140);
+            const key = `${scale}x/${theme}/${sidebar}/${actual}/${s.name}`;
+            const dir = path.join(OUT, `${scale}x`, theme, sidebar, actual);
+            fs.mkdirSync(dir, { recursive: true });
+            const shot = () => page.screenshot({ path: path.join(dir, `${s.name}.png`), timeout: 15_000 });
+            await shot().catch(async () => {
+              await page.waitForTimeout(500);
+              await shot();
+            });
+            const issues = await audit(page);
+            if (scale === 1 && w === 1024) issues.push(...(await axeAudit(page)));
+            if (issues.length) report[key] = issues;
+            if (!['task-dialog', 'alert', 'rail-tooltip', 'nav-overlay'].includes(s.name)) {
+              const pos = await page.evaluate(() => {
+                const t = document.querySelector('.page-title');
+                const next = t?.closest('.page')?.querySelector(':scope > .page-head + *');
+                return t && next ? { title: t.getBoundingClientRect().left, content: next.getBoundingClientRect().left } : null;
+              });
+              if (pos) titleLefts[s.name] = pos;
+            }
+            if (s.name === 'alert') {
+              const stop = page.getByRole('alertdialog').getByRole('button', { name: 'Stop' });
+              if (await stop.count()) await stop.first().click();
+            }
+            await page.mouse.move(Math.round(w / 2), 18); // off any hover target (title bar strip)
+            await page.keyboard.press('Escape');
           }
-          await page.keyboard.press('Escape');
+          // Every section's title (and the content under it) starts at the same x.
+          const lefts = Object.values(titleLefts);
+          const ref = lefts[0];
+          for (const [name, p] of Object.entries(titleLefts)) {
+            const issues: Issue[] = [];
+            if (Math.abs(p.title - ref.title) > 1) issues.push({ type: 'title-misaligned', detail: `${name} title at ${p.title} vs ${ref.title}` });
+            if (Math.abs(p.content - p.title) > 1) issues.push({ type: 'content-misaligned', detail: `${name} content at ${p.content} vs title ${p.title}` });
+            if (issues.length) report[`${scale}x/${theme}/${sidebar}/${actual}/${name}#align`] = issues;
+          }
         }
       }
     }

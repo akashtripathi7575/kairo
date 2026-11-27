@@ -205,7 +205,7 @@ export function GoalsView() {
   const label = week === thisWeek ? 'This week' : week === addDays(thisWeek, 7) ? 'Next week' : week === addDays(thisWeek, -7) ? 'Last week' : null;
 
   return (
-    <div className="page narrow" data-testid="goals">
+    <div className="page" data-testid="goals">
       <div className="page-head">
         <div>
           <h1 className="page-title">Weekly goals</h1>

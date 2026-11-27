@@ -109,6 +109,8 @@ export interface Settings {
   volume: number;
   closeToTray: boolean;
   launchAtLogin: boolean;
+  /** Sidebar shown as a slim icon rail instead of icons + labels. */
+  sidebarCollapsed: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -125,6 +127,7 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.7,
   closeToTray: true,
   launchAtLogin: false,
+  sidebarCollapsed: false,
 };
 
 export type TimerStatus = 'idle' | 'running' | 'paused';

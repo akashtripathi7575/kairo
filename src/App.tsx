@@ -3,7 +3,7 @@ import { useApp, type View } from './store';
 import { api } from './api';
 import { resolveTheme } from './lib/themes';
 import { todayISO } from '@shared/dates';
-import { Sidebar, NAV } from './components/Sidebar';
+import { Sidebar, NAV, useNarrow } from './components/Sidebar';
 import { AlertCenter, Toast } from './components/AlertCenter';
 import { TaskDialog } from './components/TaskDialog';
 import { Dialog } from './components/Dialog';
@@ -86,6 +86,11 @@ function useShortcuts() {
           s.set({ shortcutsOpen: true });
           return;
         }
+        if (e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          s.toggleSidebar();
+          return;
+        }
       }
       if (mod && e.shiftKey && e.key.toLowerCase() === 'f') {
         e.preventDefault();
@@ -117,6 +122,7 @@ const SHORTCUTS: Array<[string[], string]> = [
   [['Ctrl', 'J'], "Today's journal"],
   [['Ctrl', 'Shift', 'N'], 'New note'],
   [['Ctrl', '1 – 8'], 'Go to a section'],
+  [['Ctrl', 'B'], 'Collapse or expand the sidebar'],
   [['Ctrl', ','], 'Settings'],
   [['Ctrl', '/'], 'Keyboard shortcuts'],
   [['1 – 4'], 'Move a focused matrix task to a quadrant'],
@@ -149,9 +155,17 @@ function ShortcutsDialog() {
 export function App() {
   const ready = useApp((s) => s.ready);
   const view = useApp((s) => s.view);
+  const collapsedPref = useApp((s) => s.settings.sidebarCollapsed);
+  const overlay = useApp((s) => s.navOverlay);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow();
+  const rail = narrow || collapsedPref;
   useTheme();
   useShortcuts();
+
+  useEffect(() => {
+    if (!narrow && overlay) useApp.getState().set({ navOverlay: false });
+  }, [narrow, overlay]);
 
   useEffect(() => {
     void useApp.getState().init();
@@ -161,12 +175,19 @@ export function App() {
     scrollRef.current?.scrollTo({ top: 0 });
   }, [view]);
 
-  if (!ready) return <div className="app" aria-busy="true" />;
+  // A separate element while loading, so the saved sidebar width applies without animating in.
+  if (!ready) return <div key="boot" className="boot" aria-busy="true" />;
 
   const Current = VIEWS[view];
+  const showOverlay = narrow && overlay;
   return (
-    <div className="app">
-      <Sidebar />
+    <div
+      key="app"
+      className={`app${rail ? ' rail' : ''}`}
+      data-sidebar={rail ? (showOverlay ? 'overlay' : 'rail') : 'expanded'}
+    >
+      <Sidebar collapsed={rail && !showOverlay} narrow={narrow} />
+      {showOverlay && <div className="nav-scrim" onMouseDown={() => useApp.getState().set({ navOverlay: false })} />}
       <main className="main" aria-label={NAV.find((n) => n.id === view)?.label ?? 'Settings'}>
         <div className="topbar" />
         <div className="scroll" ref={scrollRef} data-view={view}>
