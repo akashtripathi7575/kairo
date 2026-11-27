@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bell, BookOpen, ChevronLeft, ChevronRight, Pencil, Plus, StickyNote, Trash2 } from 'lucide-react';
 import { useApp } from '../store';
 import { useToday } from '../hooks';
@@ -218,14 +218,21 @@ export function CalendarView() {
   const addRef = useRef<HTMLTextAreaElement>(null);
   const focusAfterMove = useRef(false);
 
+  // Follow selections made elsewhere (Today, reminders) to their month.
   useEffect(() => {
     if (monthStart(selected) !== month) setMonth(monthStart(selected));
-    if (focusAfterMove.current) {
-      focusAfterMove.current = false;
-      requestAnimationFrame(() => gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${selected}"]`)?.focus());
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
+
+  // Keyboard moves keep focus on the newly selected day, right after the DOM updates.
+  useLayoutEffect(() => {
+    if (!focusAfterMove.current) return;
+    const cell = gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${selected}"]`);
+    if (cell) {
+      focusAfterMove.current = false;
+      cell.focus();
+    }
+  }, [selected, month]);
 
   const days = useMemo(() => {
     const first = startOfWeek(month, weekStartsOn);
@@ -247,6 +254,7 @@ export function CalendarView() {
 
   const select = (d: string, focus = false) => {
     focusAfterMove.current = focus;
+    if (monthStart(d) !== month) setMonth(monthStart(d));
     set({ calendarDate: d });
   };
 
@@ -313,7 +321,7 @@ export function CalendarView() {
               ))}
             </div>
             {Array.from({ length: days.length / 7 }, (_, w) => (
-              <div role="row" key={w} style={{ display: 'contents' }}>
+              <div role="row" key={days[w * 7]} style={{ display: 'contents' }}>
             {days.slice(w * 7, w * 7 + 7).map((d) => {
               const dt = parseISODate(d);
               const out = dt.getMonth() !== mDate.getMonth();

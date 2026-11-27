@@ -69,7 +69,7 @@ export function AlertCenter() {
       case 'countdown':
         return (
           <>
-            <button className="btn sm primary" onClick={() => dismissAlert(a.id)} autoFocus>
+            <button className="btn sm primary" onClick={() => dismissAlert(a.id)}>
               Stop
             </button>
             <button className="btn sm" onClick={() => snoozeAlert(a.id, 5)}>

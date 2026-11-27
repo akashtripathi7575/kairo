@@ -141,10 +141,8 @@ function createWindow() {
   const area = screen.getPrimaryDisplay().workAreaSize;
 
   win = new BrowserWindow({
-    width: bounds?.width ?? Math.min(1280, Math.max(900, Math.round(area.width * 0.72))),
-    height: bounds?.height ?? Math.min(840, Math.max(620, Math.round(area.height * 0.82))),
-    x: bounds?.x,
-    y: bounds?.y,
+    width: Math.min(1280, Math.max(900, Math.round(area.width * 0.72))),
+    height: Math.min(840, Math.max(620, Math.round(area.height * 0.82))),
     minWidth: 720,
     minHeight: 520,
     show: false,
@@ -163,14 +161,25 @@ function createWindow() {
     },
   });
 
+  // Re-apply saved outer bounds after creation; constructor sizes drift with a hidden title bar.
+  if (bounds) win.setBounds(bounds);
+
   win.once('ready-to-show', () => {
     if (saved.maximized) win?.maximize();
     if (!startHidden) win?.show();
   });
 
+  // Persist bounds only when they really changed. Changes within a few pixels of what was saved are
+  // DPI rounding noise; re-saving them would creep the window size on every launch.
+  let lastSaved: WindowState = { bounds, maximized: !!saved.maximized };
+  const near = (a?: Rectangle, b?: Rectangle) =>
+    !!a && !!b && (['x', 'y', 'width', 'height'] as const).every((k) => Math.abs(a[k] - b[k]) <= 3);
   const saveState = () => {
     if (!win || win.isDestroyed() || win.isMinimized()) return;
-    store.setKV('window', { bounds: win.getNormalBounds(), maximized: win.isMaximized() } satisfies WindowState);
+    const next: WindowState = { bounds: win.getNormalBounds(), maximized: win.isMaximized() };
+    if (near(next.bounds, lastSaved.bounds) && next.maximized === lastSaved.maximized) return;
+    store.setKV('window', next);
+    lastSaved = next;
   };
   let saveTimer: NodeJS.Timeout | undefined;
   const queueSave = () => {
@@ -179,6 +188,8 @@ function createWindow() {
   };
   win.on('resize', queueSave);
   win.on('move', queueSave);
+  win.on('maximize', queueSave);
+  win.on('unmaximize', queueSave);
   win.on('focus', () => win?.flashFrame(false));
 
   win.on('close', (e) => {

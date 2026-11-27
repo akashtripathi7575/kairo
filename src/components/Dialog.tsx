@@ -17,7 +17,12 @@ export function Dialog({ open, onClose, title, children, footer, width }: Props)
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // showModal() focuses the first control (the close button); prefer the marked or first field.
+      const target = d.querySelector<HTMLElement>('[data-autofocus]') ?? d.querySelector<HTMLElement>('input, textarea, select');
+      target?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
 
@@ -81,7 +86,7 @@ export function ConfirmDialog({
           </button>
           <button
             className="btn primary"
-            autoFocus
+            data-autofocus
             onClick={() => {
               onConfirm();
               onClose();

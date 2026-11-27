@@ -131,7 +131,7 @@ export function TaskDialog() {
         <input
           id="td-title"
           className="input"
-          autoFocus
+          data-autofocus
           value={draft.title}
           placeholder="What needs doing?"
           onChange={(e) => patch({ title: e.target.value })}

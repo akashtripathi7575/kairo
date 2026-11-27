@@ -35,18 +35,19 @@ function JournalEditor({ date, today }: { date: string; today: string }) {
       if (!alive) return;
       setBody(e?.body ?? '');
       setLoaded(true);
-      requestAnimationFrame(() => {
-        const el = ref.current;
-        if (el) {
-          el.focus();
-          el.setSelectionRange(el.value.length, el.value.length);
-        }
-      });
     });
     return () => {
       alive = false;
     };
   }, [date]);
+
+  // Once the entry is loaded (and the textarea enabled), put the cursor at the end, ready to type.
+  useEffect(() => {
+    const el = ref.current;
+    if (!loaded || !el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [loaded]);
 
   const words = body.trim() ? body.trim().split(/\s+/).length : 0;
   const prompt = PROMPTS[parseISODate(date).getDate() % PROMPTS.length];
