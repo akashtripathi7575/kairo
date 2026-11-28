@@ -1,170 +1,195 @@
+<div align="center">
+
+<img src="build/icon.png" width="96" height="96" alt="Kairo icon" />
+
 # Kairo
 
-A calm, minimal productivity app for Windows. Open it and you see what matters today: a desk clock, one quote, your priorities, and a **Start focus** button.
+**A calm, offline productivity app for Windows.**
+See what matters today, start a focus session in one click, and keep your weekly goals in view.
+No sign-up. No cloud. Your data never leaves your computer.
 
-*Kairo* comes from *kairos*, the Greek word for "the right moment".
+[![Platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](#download)
+[![Local-first](https://img.shields.io/badge/data-100%25%20local-2ea44f)](#your-data-stays-yours)
+[![No account](https://img.shields.io/badge/sign--up-not%20needed-8957e5)](#your-data-stays-yours)
+[![Latest release](https://img.shields.io/github/v/release/akashtripathi7575/kairo?label=download&color=111111)](https://github.com/akashtripathi7575/kairo/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-- Works fully offline. No account, no login, no network calls.
-- Data lives in a local SQLite database on your PC.
-- Timers, alarms and reminders keep working when the window is minimized or closed to the tray.
+[Download](#download) · [Features](#features) · [Screenshots](#a-closer-look) · [Build from source](#build-from-source)
+
+<br />
+
+<img src="docs/screenshots/today.png" alt="Kairo Today screen: a large tile clock, the quote of the day, a Start focus button, today's priorities tagged with weekly goals, and upcoming reminders" width="880" />
+
+</div>
 
 ---
 
-## Install
+## Why Kairo?
 
-1. Run **`release\Kairo-Setup-1.1.0.exe`**. It also updates an existing install and keeps your data.
-2. The installer is not code-signed, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
-3. Kairo installs for your user only (no admin needed). It adds a **Desktop** shortcut and a **Start menu** entry.
+Most productivity apps want an account, a subscription and your data on their servers. Kairo takes the opposite approach.
 
-To uninstall, go to **Settings → Apps → Installed apps → Kairo**. Uninstalling keeps your data.
+- **Open it and go.** No sign-up, no login, no onboarding. It opens straight to your day.
+- **Your data stays yours.** Everything is saved in a single SQLite file on your PC. There is no server, no telemetry and no network access.
+- **Alarms you can trust.** Timers, alarms and reminders run in the background, so they still fire when the window is minimized or closed to the tray.
+- **Calm by design.** One clock, one quote, your priorities, and a big **Start focus** button. Everything else lives one click away.
+- **Fully keyboard-friendly.** Every action has a shortcut, and focus is always visible.
 
-## Where your data is
+## Features
 
-| What | Where |
+| | |
 | --- | --- |
-| Database | `%APPDATA%\Kairo\kairo.db` |
-| Automatic daily backups (last 7) | `%APPDATA%\Kairo\backups\` |
-| Manual backup | **Settings → Your data → Export** (saves a JSON file) |
+| 🕘 **Today** | A square-tile desk clock (12h or 24h), a new quote each day, today's priorities with the weekly goal each one supports, upcoming reminders and alarms, and your focus time. |
+| ✅ **Tasks + Eisenhower Matrix** | Add tasks with due dates, urgency and importance. The list and the four-quadrant matrix share the same tasks, so a change in one shows up in the other instantly. Drag between quadrants, or focus a task and press 1–4. |
+| ⏱️ **Focus** | A Pomodoro timer with your own focus and break lengths, a separate countdown timer, and alarms that ring once or on chosen weekdays, with snooze. |
+| 📅 **Calendar** | Click any date to add a note or a timed reminder. Dates with entries get a small marker. Works with the mouse or the arrow keys. |
+| 🎯 **Weekly goals** | Set a few goals for the week, link tasks to them and watch progress ("3 of 5 tasks complete"). Unfinished goals can carry over to the next week. |
+| 📝 **Notes + Journal** | Searchable notes with pinning, plus a journal with one entry per day. Both save as you type. |
+| 🌍 **World clock** | Add cities you care about. Daylight saving is handled automatically, and each city shows whether it's yesterday or tomorrow there. |
+| 🎨 **Themes + sidebar** | White, black, sage, slate and sand themes, or follow Windows. The sidebar collapses to a slim icon rail (Ctrl+B), and Kairo remembers your choice. |
 
-**Settings → Your data → Open folder** takes you straight there.
+## A closer look
 
-## What's inside
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/tasks-matrix.png" alt="Eisenhower matrix with Do first, Schedule, Delegate and Eliminate quadrants" /></td>
+    <td width="50%"><img src="docs/screenshots/focus.png" alt="Pomodoro timer mid-session in the slate theme with the sidebar collapsed to an icon rail" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Eisenhower matrix</b>: same tasks as the list, always in sync</td>
+    <td align="center"><b>Focus</b>: Pomodoro linked to a task, shown live in the rail</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/calendar.png" alt="Calendar with 10 December selected, showing the note Go to the library and a 5 PM reminder" /></td>
+    <td><img src="docs/screenshots/goals.png" alt="Weekly goals with progress bars and linked tasks" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Calendar</b>: notes and reminders on any date</td>
+    <td align="center"><b>Weekly goals</b>: progress you can see</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/notes.png" alt="Notes in the dark theme with search and a pinned reading list" /></td>
+    <td><img src="docs/screenshots/journal.png" alt="Journal in the sage theme open on today's entry" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Notes</b>: search, pin, autosave</td>
+    <td align="center"><b>Journal</b>: one page a day</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/today-dark-rail.png" alt="Today in the black theme with a focus session running and the icon rail" /></td>
+    <td><img src="docs/screenshots/world-clock.png" alt="World clock with London, New York, San Francisco, Tokyo and Sydney" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Dark + icon rail</b>: a live focus session on Today</td>
+    <td align="center"><b>World clock</b>: DST-aware, with yesterday/tomorrow labels</td>
+  </tr>
+</table>
 
-| Section | What it does |
+### Five calm themes
+
+| Light | Dark | Sage | Slate | Sand |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/theme-light.png" alt="Light theme" width="160" /> | <img src="docs/screenshots/theme-dark.png" alt="Dark theme" width="160" /> | <img src="docs/screenshots/theme-sage.png" alt="Sage theme" width="160" /> | <img src="docs/screenshots/theme-slate.png" alt="Slate theme" width="160" /> | <img src="docs/screenshots/theme-sand.png" alt="Sand theme" width="160" /> |
+
+## Download
+
+1. Download **`Kairo-Setup-x.y.z.exe`** from the [latest release](https://github.com/akashtripathi7575/kairo/releases/latest).
+2. Run it. Kairo installs just for your user (no admin needed) and adds Desktop and Start menu shortcuts.
+3. The installer isn't code-signed yet, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
+
+Kairo runs on Windows 10 and 11 (64-bit). New versions install over the old one and keep your data.
+
+## Your data stays yours
+
+| | |
 | --- | --- |
-| **Today** | Square-tile digital clock (click it to switch between 12h and 24h). A new quote each day, the same all day. Today's priorities show the weekly goal each one supports. Upcoming reminders and alarms, the week's goal progress, and **Start focus**. |
-| **Tasks** | Add tasks with due dates, urgency and importance. The **List** and **Matrix** views show the same tasks, so a change in one appears in the other immediately. In the matrix, drag a task between quadrants or focus it and press **1–4**. |
-| **Focus** | Pomodoro with adjustable focus and break lengths, a separate countdown timer, and alarms (one-off or repeating on chosen days). Snooze is 5 minutes. |
-| **Calendar** | Click a date and add a note, or a reminder with a time. Dates with entries get a small marker. Arrow keys move between days. |
-| **Weekly goals** | Set goals for the week and link tasks to them. Progress shows as "3 of 5 tasks complete". Unfinished goals can carry over to the next week. |
-| **Journal** | One entry per date. Opens on today and autosaves as you type. Search past entries. |
-| **Notes** | Searchable notes with pinning and autosave. |
-| **World clock** | Add, remove and reorder cities. Shows yesterday/tomorrow and the time difference. Daylight-saving changes are handled automatically. |
-| **Settings** | Themes: Light (white), Dark (black), Sage, Slate, Sand, or follow the system. Also sidebar style, clock format, week start, sound, tray behaviour, start with Windows, and backups. |
+| **Where** | `%APPDATA%\Kairo\kairo.db`: one SQLite file you can copy, back up or delete |
+| **Backups** | A snapshot is saved automatically each day (the last 7 are kept in `%APPDATA%\Kairo\backups`) |
+| **Export** | **Settings → Your data → Export** saves everything as readable JSON |
+| **Network** | None. No accounts, no analytics, no update pings. The app works with Wi-Fi off. |
 
-### Sidebar
+Uninstalling Kairo leaves your data in place, in case you come back.
 
-The button at the top-left (or **Ctrl+B**) switches between the full sidebar (icons and labels) and a slim icon-only rail. Kairo remembers your choice. You can also set it in **Settings → Appearance → Sidebar**.
-
-- Icons stay in the same order and position in both modes.
-- The current section is highlighted, with an accent bar.
-- In the rail, hovering or tabbing to an icon shows its name and shortcut.
-- In windows narrower than 900 px, Kairo always uses the rail, and the toggle opens the full sidebar over the content. It closes when you pick a section, press Esc, or click outside it.
-
-### Keyboard shortcuts
+## Keyboard shortcuts
 
 | Keys | Action |
 | --- | --- |
-| `Ctrl+N` | New task (from anywhere) |
-| `Ctrl+Shift+F` | Start / pause focus |
-| `Ctrl+J` | Today's journal |
-| `Ctrl+Shift+N` | New note |
-| `Ctrl+1` … `Ctrl+8` | Go to Today, Tasks, Focus, Calendar, Goals, Journal, Notes, World clock |
-| `Ctrl+,` | Settings |
-| `Ctrl+B` | Collapse or expand the sidebar |
-| `Ctrl+/` or `?` | Show all shortcuts |
+| `Ctrl` `N` | New task, from anywhere |
+| `Ctrl` `Shift` `F` | Start or pause focus |
+| `Ctrl` `J` | Today's journal |
+| `Ctrl` `Shift` `N` | New note |
+| `Ctrl` `1` … `8` | Today, Tasks, Focus, Calendar, Goals, Journal, Notes, World clock |
+| `Ctrl` `B` | Collapse or expand the sidebar |
+| `Ctrl` `,` | Settings |
+| `1` – `4` | Move the focused matrix task to a quadrant |
+| `Ctrl` `/` or `?` | Show all shortcuts |
 
----
+## Build from source
 
-## Tech choices
-
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Shell | **Electron 45** | Reliable on Windows: native notifications, tray, taskbar flash. Timers run in the main process, so throttling in a minimized window can't delay them. |
-| Database | **SQLite** via Node's built-in `node:sqlite` (Node 24 inside Electron) | Durable local storage with WAL and migrations. No native modules to compile. |
-| UI | **React 19 + TypeScript**, **Vite 8**, **Zustand** | One store feeds every view, which keeps the list, matrix, Today and goals in sync. |
-| Type & icons | Inter (bundled, so it works offline) and Lucide icons | Clean and legible at every size. |
-| Packaging | **electron-builder** (NSIS, per-user install) | Standard Windows installer with Desktop and Start menu shortcuts. |
-
-Security: the renderer is sandboxed with context isolation, IPC goes through a whitelist, and the production build has a strict Content-Security-Policy.
-
-## Develop
-
-Requirements: **Node.js 22+** on Windows.
+You need **Node.js 22+** on Windows.
 
 ```powershell
+git clone https://github.com/akashtripathi7575/kairo.git
+cd kairo
 npm install
-```
-
-```powershell
 npm run dev
 ```
 
-`npm run dev` starts hot-reload development using a separate data folder (`.e2e-data/dev`), so your real data is never touched.
+`npm run dev` uses a separate data folder (`.e2e-data/dev`), so it never touches your real data.
 
 | Command | What it does |
 | --- | --- |
+| `npm run dev` | Hot-reload development |
 | `npm run build` | Build the UI and the main process into `dist/` |
-| `npm start` | Build, then run with Electron |
 | `npm run dist` | Build the installer: `release/Kairo-Setup-<version>.exe` |
-| `npm run dist:dir` | Build an unpacked app only: `release/win-unpacked/Kairo.exe` |
-| `npm run icons` | Re-render the app and tray icons from the SVG in `scripts/make-icons.cjs` |
+| `npm run dist:dir` | Build an unpacked app: `release/win-unpacked/Kairo.exe` |
 | `npm run typecheck` | Run the TypeScript checks |
+| `npm run test:e2e` | Run the end-to-end tests against the packaged app (see [docs/TESTING.md](docs/TESTING.md)) |
+
+### How it's built
+
+| Layer | Choice |
+| --- | --- |
+| Desktop shell | **Electron**: native notifications, tray and taskbar. Timers live in the main process, so a minimized window can't throttle them. |
+| Storage | **SQLite** through Node's built-in `node:sqlite`, with WAL, migrations and daily backups. No native modules to compile. |
+| UI | **React + TypeScript**, built with **Vite**. **Zustand** holds one shared store, which keeps every view in sync. |
+| Look and feel | The Inter typeface is bundled, so it works offline. Icons are Lucide. Five hand-tuned themes, all checked for WCAG contrast. |
+| Security | Sandboxed renderer with context isolation, an IPC allow-list and a strict Content-Security-Policy. |
 
 ```
-electron/   main process: database, timer/alarm engine, tray, IPC, preload
-shared/     types, IPC channel list and date helpers used by both sides
+electron/   main process: database, timer and alarm engine, tray, IPC, preload
+shared/     types, IPC channel names and date helpers used by both sides
 src/        React UI: views/, components/, lib/, styles/app.css (themes)
-tests/e2e/  Playwright end-to-end tests that drive the real app
+tests/e2e/  Playwright tests that drive the real app
 scripts/    dev runner, main-process build, icon generator
+docs/       screenshots and the testing report
 ```
 
-## Tests
+### Tested on the real app
 
-The end-to-end tests drive the **real app** with Playwright. Each run uses a fresh temporary data folder.
+The Playwright suite drives the packaged `Kairo.exe`. It covers:
 
-```powershell
-npm run dist:dir
-```
+- alarms, reminders and timers firing while minimized or closed to the tray
+- tasks staying in sync across the list, matrix, Today and goals
+- data surviving restarts
+- daylight-saving maths for the world clock
+- keyboard navigation
+- a visual sweep of every screen in every theme, in both sidebar modes, at 100%, 125% and 150% display scaling
 
-```powershell
-npm run test:e2e
-```
+[Read the full report →](docs/TESTING.md)
 
-That tests `release\win-unpacked\Kairo.exe`. To test another build, set `KAIRO_EXE` first:
+## Ideas and contributions
 
-```powershell
-$env:KAIRO_EXE = "$env:LOCALAPPDATA\Programs\Kairo\Kairo.exe"; npm run test:e2e
-```
+Issues and pull requests are welcome. Ideas on the list:
 
-```powershell
-$env:KAIRO_EXE = 'dev'; npm run build; npm run test:e2e
-```
+- macOS and Linux builds
+- importing tasks from other apps
+- optional encrypted sync between your own devices
+- recurring tasks
 
-`KAIRO_SCALES=1,1.25,1.5` picks the display-scale factors for the visual sweep. Screenshots and an audit report go to `test-results/visual/`.
+If Kairo helps you have calmer days, a ⭐ helps others find it.
 
-### What was verified (packaged and installed app)
+## License
 
-All 18 tests passed against `release\win-unpacked\Kairo.exe`. The core suites (smoke, sync, persistence, alerts) also passed against the installed 1.0.0 copy.
+[MIT](LICENSE) © 2026 Akash Tripathi
 
-- **Minimized alerts.** A countdown, an alarm and a calendar reminder each fired while the window was minimized, on their exact minute (under 5 s late). The chime started, and the in-app card offered Stop or Snooze. On the installed app the **Windows toast notification was confirmed shown**.
-- **Closed to tray.** With the window closed, the app stayed alive and a timer still fired.
-- **Timer continuity.** Pomodoro kept running across sections and an app restart. It finished in the background, logged the session, and moved on to the break.
-- **Task sync.** Adding, dragging, using the 1–4 keys, completing and editing tasks stayed in sync across the list, matrix, Today and weekly goals. Goal chips appear on Today. Progress read 0/2 → 1/2 → 2/2.
-- **Persistence over three launches.** Notes, journal, the Dec 10 "Go to the library" calendar note (and an edit to it), alarms, world clock cities, goals, tasks, theme, 12/24h, Pomodoro length and window size all survived restarts. Window size stays put across launches.
-- **Clock.** Matches system time. The digits are equal-width square tiles, so nothing shifts as the time changes. 12h/24h is remembered. The quote stays the same all day and changes daily (every quote appears before any repeats). Time-zone offsets were checked across DST switches, as were the world clock's yesterday/tomorrow labels.
-- **Keyboard.** All section shortcuts, quick add with focus in the title field, Esc closes dialogs, and the calendar works with arrow, Page and Home/End keys. Every Tab stop on every screen has a visible focus indicator.
-- **Sidebar.**
-  - The toggle and Ctrl+B switch between the full sidebar and the 64 px rail.
-  - The choice survives two restarts.
-  - Icons keep the same order and x position in both modes, and exactly one section is highlighted.
-  - Rail labels appear on hover and on keyboard focus; Esc dismisses them.
-  - Narrow windows open the full sidebar over the content, and it closes on navigation, Esc or the backdrop.
-  - On Today, the clock, quote, Start focus and cards stay centred in the content area (within 1.5 px) and move together when the sidebar changes width.
-- **Visual sweep.** 1,156 screenshots:
-  - Coverage: 17 screens and states in both sidebar modes, at 720×520, 1024×700, 1280×720 and 1600×900 (clamped to the screen at higher scaling). All 5 themes at 100%; Light and Dark at 125% and 150%.
-  - Checks on each screenshot: horizontal overflow, clipped or spilling text, clipped sidebar labels, overlapping controls, controls under the window buttons, the sidebar scrolling when it shouldn't, tooltip placement, Today centring, and page titles and content starting at the same x on every screen.
-  - axe-core checked colour contrast and accessible names.
-  - Result: **0 issues**.
-
-### Not verified
-
-- **Display scaling.** 125% is this PC's real scaling. 100% and 150% were emulated with Chromium's `--force-device-scale-factor`, not real monitors.
-- **Audible sound.** The tests confirm the audio engine starts and plays, but nobody listened to the speakers.
-- **Sleep.** Alarms missed during sleep are caught up only if the PC wakes within 10 minutes. Longer sleep and hibernate were not tested.
-- **Not exercised automatically:**
-  - the native tray menu
-  - "Start with Windows" (it would change your startup items)
-  - Windows high-contrast themes
-  - multi-monitor window restore
-- **Unsigned installer.** It is not code-signed, so SmartScreen will warn on first install.
+*Kairo* comes from *kairos*, the Greek word for "the right moment".

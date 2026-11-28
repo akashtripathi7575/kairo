@@ -2,9 +2,29 @@
   "name": "kairo",
   "productName": "Kairo",
   "version": "1.1.0",
-  "description": "Kairo — a calm, minimal personal productivity app: today, focus, tasks, goals.",
+  "description": "A calm, offline productivity app for Windows: today's priorities, Pomodoro focus, tasks with an Eisenhower matrix, calendar, notes, journal and weekly goals. No sign-up; data stays local.",
   "author": "Akash Tripathi",
   "license": "MIT",
+  "homepage": "https://github.com/akashtripathi7575/kairo#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akashtripathi7575/kairo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/akashtripathi7575/kairo/issues"
+  },
+  "keywords": [
+    "productivity",
+    "pomodoro",
+    "todo",
+    "eisenhower-matrix",
+    "notes",
+    "journal",
+    "offline-first",
+    "local-first",
+    "electron",
+    "windows"
+  ],
   "private": true,
   "main": "dist/electron/main.js",
   "scripts": {
