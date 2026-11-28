@@ -30,7 +30,10 @@ const startHidden = argv.includes('--hidden');
 const devUrl = process.env.KAIRO_DEV_URL;
 
 if (dataDirArg) app.setPath('userData', path.resolve(dataDirArg));
-app.setAppUserModelId('com.akashtripathi.kairo');
+// Windows ties the taskbar icon to this ID. Unpackaged runs (npm run dev, tests on dist/) execute
+// electron.exe, so they get their own ID; otherwise the taskbar caches Electron's icon for Kairo.
+const APP_ID = 'com.akashtripathi.kairo';
+app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 if (!app.requestSingleInstanceLock()) {
@@ -163,6 +166,18 @@ function createWindow() {
 
   // Re-apply saved outer bounds after creation; constructor sizes drift with a hidden title bar.
   if (bounds) win.setBounds(bounds);
+
+  // Point the taskbar button (and "pin to taskbar") at Kairo.exe's own icon, so Windows never
+  // falls back to a cached Electron icon for this app ID.
+  if (app.isPackaged && process.platform === 'win32') {
+    win.setAppDetails({
+      appId: APP_ID,
+      appIconPath: process.execPath,
+      appIconIndex: 0,
+      relaunchCommand: `"${process.execPath}"`,
+      relaunchDisplayName: 'Kairo',
+    });
+  }
 
   win.once('ready-to-show', () => {
     if (saved.maximized) win?.maximize();
